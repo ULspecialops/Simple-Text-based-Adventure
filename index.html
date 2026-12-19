@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Murim Journey - Jianghu Cultivation RPG</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header Section -->
+        <header>
+            <h1>Murim Journey</h1>
+            <div class="subtitle">A text-based open world Jianghu cultivation RPG</div>
+            <div id="header-stats" class="stats-row">
+                <span class="stat">
+                    <i class="icon">📅</i>
+                    <span id="current-date">November 15, 2018</span>
+                </span>
+                <span class="stat">
+                    <i class="icon">📍</i>
+                    <span id="current-location">Beggar Mountains Cave</span>
+                </span>
+            </div>
+        </header>
+
+        <!-- Main Game Area -->
+        <main>
+            <!-- Story Output -->
+            <section class="story-output" id="story-output">
+                <div class="intro-text">
+                    <p>Welcome to the Jianghu.</p>
+                    <p class="highlight">Choose your path and begin your journey...</p>
+                </div>
+            </section>
+
+            <!-- Player Stats Display -->
+            <section class="player-stats-panel" id="player-stats-panel">
+                <!-- Stats will be updated dynamically -->
+                <div class="stat-row">
+                    <span class="stat-label">🥋 Cultivation:</span>
+                    <span class="stat-value" id="cultivation-realm">Mortal Realm</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">👤 Name:</span>
+                    <span class="stat-value" id="player-name">Unknown Cultivator</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">❤️ Health:</span>
+                    <span class="stat-value" id="health-stat">100/100</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">🍀 Qi:</span>
+                    <span class="stat-value" id="qi-stat">100/100</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">💎 Gold:</span>
+                    <span class="stat-value" id="gold-stat">10</span>
+                </div>
+            </section>
+
+            <!-- Action Buttons -->
+            <section class="actions-panel" id="actions-panel">
+                <button class="action-btn" onclick="triggerEvent('unbreakable')">🗡️ Combat</button>
+                <button class="action-btn" onclick="triggerEvent('lucky')">📦 Inventory</button>
+                <button class="action-btn" onclick="triggerEvent('unique')">📖 Journal</button>
+                <button class="action-btn" onclick="triggerEvent('shooting')">🗺️ World Map</button>
+                <button class="action-btn" onclick="triggerEvent('lucky')">💾 Save</button>
+            </section>
+
+            <!-- Input Area -->
+            <section class="input-area">
+                <div class="input-container">
+                    <input 
+                        type="text" 
+                        id="command-input" 
+                        placeholder="Enter command or text..."
+                        autocomplete="off"
+                        autocapitalize="off"
+                    >
+                    <button class="send-btn" onclick="submitCommand()">
+                        <span class="btn-text">Send</span>
+                        <span class="btn-icon">➤</span>
+                    </button>
+                </div>
+                <button class="cheat-btn" onclick="toggleCheatConsole()" title="Toggle Cheat Console">
+                    ⌨
+                </button>
+            </section>
+
+            <!-- Cheat Console -->
+            <section class="cheat-console hidden" id="cheat-console">
+                <div class="console-header">
+                    <span class="console-title">⌨ Cheat Console</span>
+                    <button class="close-btn" onclick="toggleCheatConsole()">×</button>
+                </div>
+                <div class="console-output" id="console-output"></div>
+                <div class="console-input-wrapper">
+                    <input 
+                        type="text" 
+                        id="cheat-input" 
+                        placeholder="Type /help for commands..."
+                        autocomplete="off"
+                        autocapitalize="off"
+                    >
+                    <button class="run-btn" onclick="submitCheatCommand()">
+                        <span class="btn-text">Run</span>
+                        <span class="btn-icon">▶</span>
+                    </button>
+                </div>
+                <div class="console-commands">
+                    <span class="commands-title">Available Commands:</span>
+                    <span class="command-list">/help, save, load, addgold, addqi, heal, teleport, spawn, kill, reset</span>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer>
+            <div class="footer-links">
+                <a href="#" class="footer-link">📘 GitHub Issues</a>
+                <a href="#" class="footer-link">📧 Contact</a>
+                <a href="#" class="footer-link">🐦 Support</a>
+            </div>
+            <div class="footer-info">
+                <span>Made with 💜 for the Jianghu</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Game Scripts -->
+    <script type="module">
+        // Import game modules
+        import { WORLD, getCurrentLocation } from './data/world.js';
+        import { initGame } from './game.js';
+        import { TECHNIQUES } from './data/techniques.js';
+        
+        // Initialize game when DOM is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            initGame();
+            
+            // Set up current date
+            const today = new Date();
+            document.getElementById('current-date').textContent = today.toLocaleDateString('en-US', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            
+            // Set current location
+            document.getElementById('current-location').textContent = getCurrentLocation();
+        });
+        
+        // Export functions globally for UI callbacks
+        window.submitCommand = function() {
+            const input = document.getElementById('command-input');
+            if (input && input.value.trim()) {
+                const command = input.value.trim();
+                input.value = '';
+                processGameCommand(command);
+            }
+        };
+        
+        window.triggerEvent = function(eventName) {
+            const storyOutput = document.getElementById('story-output');
+            switch(eventName) {
+                case 'unbreakable':
+                    storyOutput.innerHTML = `
+                        <p class="event-header">⚔️ Combat Encounter</p>
+                        <p>A mysterious figure appears before you...</p>
+                        <div class="choices">
+                            <button onclick="nextCombatPhase('attack')">⚔️ Attack</button>
+                            <button onclick="nextCombatPhase('defend')">🛡️ Defend</button>
+                            <button onclick="nextCombatPhase('flee')">🏃 Flee</button>
+                        </div>
+                    `;
+                    break;
+                case 'lucky':
+                    showInventory();
+                    break;
+                case 'unique':
+                    showJournal();
+                    break;
+                case 'shooting':
+                    showWorldMap();
+                    break;
+            }
+        };
+        
+        window.toggleCheatConsole = function() {
+            console.log('Toggled cheat console');
+        };
+        
+        window.submitCheatCommand = function() {
+            const input = document.getElementById('cheat-input');
+            if (input && input.value.trim()) {
+                processCheatCommand(input.value.trim());
+                input.value = '';
+            }
+        };
+        
+        // Combat system
+        window.currentCombatPhase = 'intro';
+        window.nextCombatPhase = function(phase) {
+            const storyOutput = document.getElementById('story-output');
+            storyOutput.innerHTML = `
+                <p class="event-header">${phase.toUpperCase()}!</p>
+                <p>The opponent enters a ${phase} stance...</p>
+                <div class="choices">
+                    <button onclick="triggerEvent('unbreakable')">Continue Combat</button>
+                    <button onclick="triggerEvent('shooting')">Flee Combat</button>
+                </div>
+            `;
+        };
+        
+        // UI functions
+        function showInventory() {
+            document.getElementById('story-output').innerHTML = `
+                <p class="event-header">📦 Inventory</p>
+                <p>You have no items currently.</p>
+            `;
+        }
+        
+        function showJournal() {
+            document.getElementById('story-output').innerHTML = `
+                <p class="event-header">📖 Journal</p>
+                <p>No entries yet. Your journey begins now...</p>
+            `;
+        }
+        
+        function showWorldMap() {
+            document.getElementById('story-output').innerHTML = `
+                <p class="event-header">🗺️ World Map</p>
+                <p>${WORLD.currentLocation}</p>
+                <div class="locations">
+                    ${Object.values(WORLD.locations).map(loc => `
+                        <button onclick="changeLocation('${loc.name}')">${loc.name}</button>
+                    `).join('')}
+                </div>
+            `;
+        }
+        
+        // Command processors
+        function processGameCommand(command) {
+            const commandLower = command.toLowerCase();
+            
+            if (commandLower.includes('attack')) {
+                triggerEvent('unbreakable');
+                return;
+            }
+            
+            if (commandLower.includes('combat')) {
+                triggerEvent('unbreakable');
+                return;
+            }
+            
+            if (commandLower.includes('inventory') || commandLower.includes('items')) {
+                showInventory();
+                return;
+            }
+            
+            if (commandLower.includes('help')) {
+                document.getElementById('story-output').innerHTML = `
+                    <p class="event-header">❓ Help</p>
+                    <p>Available Commands:</p>
+                    <ul class="command-list">
+                        <li><strong>attack</strong> - Engage in combat</li>
+                        <li><strong>inventory</strong> - Check your items</li>
+                        <li><strong>combat</strong> - Start combat encounter</li>
+                        <li><strong>sleep</strong> - Rest and recover energy</li>
+                        <li><strong>eat</strong> - Eat food</li>
+                    </ul>
+                `;
+                return;
+            }
+            
+            if (commandLower.includes('save')) {
+                saveGame();
+                return;
+            }
+            
+            // Default response
+            document.getElementById('story-output').innerHTML += `
+                <p>You respond: "${command}"</p>
+            `;
+        }
+        
+        function processCheatCommand(command) {
+            const parts = command.toLowerCase().split(' ');
+            const main = parts[0];
+            
+            switch(main) {
+                case '/help':
+                    document.getElementById('console-output').innerHTML = `
+                        <p><strong>/help</strong> - Show this help</p>
+                        <p><strong>save</strong> - Save game</p>
+                        <p><strong>load</strong> - Load game</p>
+                        <p><strong>addgold 100</strong> - Add gold</p>
+                        <p><strong>addqi 50</strong> - Add Qi</p>
+                        <p><strong>heal</strong> - Full heal</p>
+                        <p><strong>teleport</strong> - Teleport to current location</p>
+                        <p><strong>spawn</strong> - Spawn NPC</p>
+                        <p><strong>kill</strong> - Kill target</p>
+                        <p><strong>reset</strong> - Reset game</p>
+                    `;
+                    break;
+                case 'addgold':
+                    const amount = parseInt(parts[1]) || 100;
+                    game.addGold(amount);
+                    break;
+                case 'addqi':
+                    const qiAmount = parseInt(parts[1]) || 100;
+                    game.addQi(qiAmount);
+                    break;
+                case 'heal':
+                    game.fullHeal();
+                    break;
+                case 'teleport':
+                    showWorldMap();
+                    break;
+                case 'spawn':
+                    document.getElementById('console-output').innerHTML = '<p>NPC spawned!</p>';
+                    break;
+                case 'kill':
+                    document.getElementById('console-output').innerHTML = '<p>Target eliminated!</p>';
+                    break;
+                case 'reset':
+                    game.resetGame();
+                    break;
+                default:
+                    document.getElementById('console-output').innerHTML = '<p>Unknown command. Type /help for commands.</p>';
+            }
+        }
+    </script>
+</body>
+</html>
